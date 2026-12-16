@@ -367,7 +367,7 @@ class MainActivity : Activity() {
             background = box(C_CARD, 26)
             setPadding(dp(10), dp(8), dp(10), dp(10))
             layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply {
-                marginStart = dp(12); marginEnd = dp(12); marginBottom = dp(12)
+                marginStart = dp(12); marginEnd = dp(12); bottomMargin = dp(12)
             }
         }
 

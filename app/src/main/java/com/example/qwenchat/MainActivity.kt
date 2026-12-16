@@ -57,10 +57,10 @@ private val MODELS = listOf(
     "qwen-turbo"
 )
 
-private enum class Mode(val label: String, val desc: String) {
-    FAST("⚡ Быстро", "без рассуждений"),
-    AUTO("🧠 Авто", "стандартно"),
-    DEEP("🔮 Глубоко", "thinking-модель")
+private enum class Mode(val label: String) {
+    FAST("⚡ Быстро"),
+    AUTO("🧠 Авто"),
+    DEEP("🔮 Глубоко")
 }
 
 private data class Msg(
@@ -504,7 +504,7 @@ class MainActivity : Activity() {
     }
 
     private fun pickMode() {
-        val labels = Mode.values().map { it.label + " — " + it.desc }.toTypedArray()
+        val labels = Mode.values().map { it.label }.toTypedArray()
         AlertDialog.Builder(this).setTitle("Уровень раздумий")
             .setSingleChoiceItems(labels, current.mode.ordinal) { d, i ->
                 current.mode = Mode.values()[i]; saveChats(); refreshHeader(); d.dismiss()
@@ -564,12 +564,16 @@ class MainActivity : Activity() {
 
     private fun errText(raw: String): String {
         if (raw.isEmpty()) return "пустой ответ"
-        return try {
+        try {
             val j = JSONObject(raw)
-            listOf("detail", "message").firstNotNullOfOrNull { k ->
-                j.optString(k).takeIf { it.isNotEmpty() && it != "null" }
-            }?.take(200) ?: raw.take(200)
-        } catch (e: Exception) { raw.take(200) }
+            val d = j.optString("detail")
+            if (d.isNotEmpty() && d != "null") return d.take(200)
+            val m = j.optString("message")
+            if (m.isNotEmpty() && m != "null") return m.take(200)
+            return raw.take(200)
+        } catch (e: Exception) {
+            return raw.take(200)
+        }
     }
 
     private fun upload(p: Att, tok: String): Pair<String?, String?> {
@@ -664,8 +668,9 @@ class MainActivity : Activity() {
             var attUrl: String? = null
             if (att != null) {
                 try {
-                    val (id, url) = upload(att, tok)
-                    attId = id; attUrl = url
+                    val pair = upload(att, tok)
+                    attId = pair.first
+                    attUrl = pair.second
                     if (att.mime.startsWith("image/") && attUrl == null) throw RuntimeException("нет url картинки")
                 } catch (e: Exception) {
                     runOnUiThread { toast("Ошибка загрузки: ${e.message}"); sendBtn.isEnabled = true }

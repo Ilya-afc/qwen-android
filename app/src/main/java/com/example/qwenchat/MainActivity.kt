@@ -276,7 +276,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(8), dp(12), dp(8))
         }
-        scroll.addView(chatBox, ScrollView.LayoutParams(MATCH, WRAP))
+        scroll.addView(chatBox, LinearLayout.LayoutParams(MATCH, WRAP))
 
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -374,7 +374,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), 0, dp(8), dp(8))
         }
         val hs = ScrollView(this).apply { layoutParams = LinearLayout.LayoutParams(MATCH, 0, 1f) }
-        hs.addView(historyBox, ScrollView.LayoutParams(MATCH, WRAP))
+        hs.addView(historyBox, LinearLayout.LayoutParams(MATCH, WRAP))
         drawer.addView(hs)
         drawer.addView(TextView(this).apply {
             text = "⚙ Токен"; textSize = 14f; setTextColor(MUTED)
